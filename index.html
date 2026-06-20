@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marathon System — Mes 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/iconfont/tabler-icons.min.css">
+<style>
+  :root{
+    --bg-primary:#FFFFFF;
+    --bg-secondary:#F5F4F0;
+    --bg-tertiary:#EDECE6;
+    --text-primary:#16160F;
+    --text-secondary:#65645C;
+    --border-tertiary: rgba(22,22,15,0.10);
+    --border-secondary: rgba(22,22,15,0.18);
+    --radius-md:8px;
+    --radius-lg:12px;
+    --orange:#FF5F1F;
+    --blue:#1B6FFF;
+    --green:#00C896;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg-primary:#15151A;
+      --bg-secondary:#1D1D23;
+      --bg-tertiary:#0F0F13;
+      --text-primary:#F2F2EE;
+      --text-secondary:#9B9A92;
+      --border-tertiary: rgba(255,255,255,0.10);
+      --border-secondary: rgba(255,255,255,0.18);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:var(--bg-tertiary);}
+  body{font-family:'Space Grotesk',system-ui,sans-serif;color:var(--text-primary);}
+  button{font-family:inherit;background:var(--bg-primary);border:0.5px solid var(--border-secondary);color:var(--text-primary);cursor:pointer;}
+  button:hover{background:var(--bg-secondary);}
+  button:active{transform:scale(0.98);}
+
+  .app{max-width:760px;margin:0 auto;background:var(--bg-tertiary);min-height:100vh;}
+  .header{background:var(--bg-primary);border-bottom:0.5px solid var(--border-tertiary);padding:18px 24px 0;position:sticky;top:0;z-index:10;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+  .logo-zone{display:flex;align-items:center;gap:9px;}
+  .logo-icon{width:32px;height:32px;background:var(--orange);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;}
+  .logo-text{font-size:13px;font-weight:700;color:var(--text-primary);letter-spacing:0.1em;text-transform:uppercase;}
+  .badge-goal{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;color:var(--orange);background:rgba(255,95,31,0.1);padding:4px 10px;border-radius:4px;border:0.5px solid rgba(255,95,31,0.3);white-space:nowrap;}
+  .nav-tabs{display:flex;gap:0;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none;}
+  .nav-tabs::-webkit-scrollbar{display:none;}
+  .nav-tab{font-size:13px;font-weight:500;color:var(--text-secondary);padding:11px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;user-select:none;}
+  .nav-tab.active{color:var(--text-primary);border-bottom-color:var(--orange);font-weight:600;}
+  .main{padding:20px 24px 48px;}
+  .section-title{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:11px;}
+  .panel{background:var(--bg-primary);border:0.5px solid var(--border-tertiary);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px;}
+  .panel-header{padding:12px 15px;border-bottom:0.5px solid var(--border-tertiary);display:flex;align-items:center;justify-content:space-between;background:var(--bg-secondary);}
+  .panel-title{font-size:13px;font-weight:700;color:var(--text-primary);}
+  .view{display:none;}
+  .view.active{display:block;}
+  .tab-row{display:flex;border-bottom:0.5px solid var(--border-tertiary);background:var(--bg-secondary);overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none;}
+  .tab-row::-webkit-scrollbar{display:none;}
+  .inner-tab{font-size:12px;font-weight:600;padding:10px 13px;cursor:pointer;color:var(--text-secondary);border-bottom:2px solid transparent;white-space:nowrap;user-select:none;}
+  .inner-tab.active{color:var(--text-primary);background:var(--bg-primary);border-bottom-color:var(--blue);}
+  .ex-section{padding:9px 15px 5px;font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-secondary);background:var(--bg-secondary);border-bottom:0.5px solid var(--border-tertiary);}
+  .ex-row{display:flex;align-items:center;padding:10px 15px;gap:11px;border-bottom:0.5px solid var(--border-tertiary);flex-wrap:wrap;}
+  .ex-row:last-child{border-bottom:none;}
+  .ex-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-secondary);width:18px;text-align:center;flex-shrink:0;}
+  .ex-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+  .ex-name{font-size:13px;font-weight:500;color:var(--text-primary);flex:1;min-width:120px;}
+  .ex-vol{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--text-secondary);white-space:nowrap;}
+  .ex-tag{font-size:10px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:var(--bg-secondary);color:var(--text-secondary);border:0.5px solid var(--border-tertiary);}
+  .run-day-block{padding:13px 15px;border-bottom:0.5px solid var(--border-tertiary);}
+  .run-day-block:last-child{border-bottom:none;}
+  .run-day-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:8px;flex-wrap:wrap;}
+  .run-day-name{font-size:13px;font-weight:700;color:var(--text-primary);}
+  .run-total-badge{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--orange);background:rgba(255,95,31,0.08);border:0.5px solid rgba(255,95,31,0.2);padding:3px 9px;border-radius:5px;white-space:nowrap;}
+  .run-segments{display:flex;flex-direction:column;gap:5px;}
+  .run-seg{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:var(--text-secondary);line-height:1.4;}
+  .run-seg-bar{width:3px;border-radius:2px;margin-top:3px;flex-shrink:0;align-self:stretch;min-height:14px;}
+  .run-seg-note{font-size:11px;color:var(--text-secondary);opacity:0.75;font-style:italic;margin-top:1px;}
+  .week-selector{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+  .week-btn{font-size:12px;padding:6px 13px;border-radius:var(--radius-md);}
+  .week-label{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--text-primary);flex:1;text-align:center;}
+  .deload-banner{background:rgba(0,200,150,0.08);border:0.5px solid rgba(0,200,150,0.25);border-radius:var(--radius-md);padding:10px 13px;margin-bottom:14px;font-size:12px;color:var(--green);font-weight:500;display:flex;gap:9px;align-items:flex-start;line-height:1.5;}
+  .strength-note{background:rgba(27,111,255,0.06);border:0.5px solid rgba(27,111,255,0.15);border-radius:var(--radius-md);padding:10px 13px;margin-bottom:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;}
+  .metrics-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px;}
+  .metric-card{background:var(--bg-primary);border:0.5px solid var(--border-tertiary);border-radius:var(--radius-lg);padding:12px 14px;}
+  .metric-label{font-size:10.5px;color:var(--text-secondary);font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+  .metric-dot{width:5px;height:5px;border-radius:50%;display:inline-block;flex-shrink:0;}
+  .metric-value{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:700;color:var(--text-primary);line-height:1;}
+  .metric-sub{font-size:10.5px;color:var(--text-secondary);margin-top:4px;}
+  .phase-pill{font-size:10.5px;font-weight:600;letter-spacing:0.06em;padding:4px 10px;border-radius:5px;white-space:nowrap;}
+  .obj-row{display:flex;align-items:flex-start;gap:9px;padding:9px 15px;border-bottom:0.5px solid var(--border-tertiary);font-size:13px;color:var(--text-primary);line-height:1.5;}
+  .obj-row:last-child{border-bottom:none;}
+  .obj-num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--orange);flex-shrink:0;width:18px;}
+  .compare-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .compare-table th{text-align:left;padding:9px 11px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-secondary);background:var(--bg-secondary);border-bottom:0.5px solid var(--border-tertiary);}
+  .compare-table td{padding:10px 11px;border-bottom:0.5px solid var(--border-tertiary);color:var(--text-primary);}
+  .compare-table tr:last-child td{border-bottom:none;}
+  .indicator-card{background:var(--bg-primary);border:0.5px solid var(--border-tertiary);border-radius:var(--radius-lg);padding:14px 15px;margin-bottom:11px;}
+  .indicator-head{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+  .indicator-icon{width:27px;height:27px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .indicator-title{font-size:13px;font-weight:700;color:var(--text-primary);}
+  .indicator-target{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;margin-bottom:4px;}
+  .indicator-desc{font-size:12px;color:var(--text-secondary);line-height:1.5;}
+  .vol-bar-row{display:flex;align-items:center;gap:9px;padding:8px 0;}
+  .vol-week{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--text-secondary);width:48px;flex-shrink:0;}
+  .vol-track{flex:1;height:15px;background:var(--bg-secondary);border-radius:4px;overflow:hidden;}
+  .vol-fill{height:100%;border-radius:4px;}
+  .vol-range{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--text-primary);min-width:68px;text-align:right;flex-shrink:0;}
+  .result-list{padding:4px 0;}
+  .result-row{display:flex;align-items:flex-start;gap:9px;padding:9px 15px;font-size:13px;color:var(--text-primary);line-height:1.5;}
+  .legend-row{display:flex;gap:18px;font-size:12px;color:var(--text-secondary);margin-top:5px;flex-wrap:wrap;}
+  .mb-keep-improve{display:flex;gap:11px;margin-bottom:16px;flex-wrap:wrap;}
+  .mb-keep-improve .metric-card{flex:1;min-width:160px;}
+  .footer-note{text-align:center;padding:24px 0 8px;font-size:11px;color:var(--text-secondary);}
+
+  @media (max-width:480px){
+    .header{padding:14px 16px 0;}
+    .main{padding:16px 16px 40px;}
+    .metrics-row{grid-template-columns:repeat(3,1fr);gap:7px;}
+    .metric-value{font-size:17px;}
+    .metric-card{padding:10px 11px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo-zone">
+        <div class="logo-icon" aria-hidden="true"><i class="ti ti-run"></i></div>
+        <span class="logo-text">Marathon System</span>
+      </div>
+      <span class="badge-goal">MES 3 · DESARROLLO ESPECÍFICO</span>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <div class="nav-tab active" role="tab" onclick="switchView('overview', this)">Mes 3</div>
+      <div class="nav-tab" role="tab" onclick="switchView('strength', this)">Fuerza</div>
+      <div class="nav-tab" role="tab" onclick="switchView('running', this)">Running semanal</div>
+      <div class="nav-tab" role="tab" onclick="switchView('progress', this)">Progresión</div>
+      <div class="nav-tab" role="tab" onclick="switchView('control', this)">Indicadores</div>
+    </nav>
+  </div>
+
+  <div class="main">
+
+    <!-- OVERVIEW MES 3 -->
+    <div class="view active" id="view-overview">
+      <p class="section-title">Objetivos fisiológicos del bloque</p>
+      <div class="panel">
+        <div class="obj-row"><span class="obj-num">01</span>Incrementar la capacidad de sostener esfuerzos prolongados</div>
+        <div class="obj-row"><span class="obj-num">02</span>Mejorar la economía de carrera</div>
+        <div class="obj-row"><span class="obj-num">03</span>Consolidar la resistencia muscular de piernas</div>
+        <div class="obj-row"><span class="obj-num">04</span>Mantener la masa muscular lograda</div>
+        <div class="obj-row"><span class="obj-num">05</span>Seguir disminuyendo grasa corporal sin comprometer recuperación</div>
+        <div class="obj-row"><span class="obj-num">06</span>Acostumbrar al atleta a correr fatigado de manera controlada</div>
+      </div>
+
+      <p class="section-title">Estructura semanal</p>
+      <div class="panel">
+        <table class="compare-table">
+          <tr><th>Día</th><th>Trabajo</th></tr>
+          <tr><td style="font-weight:600;">Lunes</td><td>Fuerza Pierna + Potencia</td></tr>
+          <tr><td style="font-weight:600;">Martes</td><td>Tren Superior Metabólico</td></tr>
+          <tr><td style="font-weight:600;">Miércoles</td><td>Running Calidad</td></tr>
+          <tr><td style="font-weight:600;">Jueves</td><td>Pierna Resistente + Core</td></tr>
+          <tr><td style="font-weight:600;">Viernes</td><td>Fuerza Funcional Total</td></tr>
+          <tr><td style="font-weight:600;">Sábado</td><td>Running Tempo / Marathon Pace</td></tr>
+          <tr><td style="font-weight:600;">Domingo</td><td>Tirada Larga</td></tr>
+        </table>
+      </div>
+
+      <p class="section-title">Ajuste de fuerza — Mes 2 vs Mes 3</p>
+      <div class="panel">
+        <table class="compare-table">
+          <tr><th>Variable</th><th>Mes 2</th><th>Mes 3</th></tr>
+          <tr><td>Intensidad</td><td>75–80%</td><td style="color:var(--orange);font-weight:600;">80–85%</td></tr>
+          <tr><td>Volumen</td><td>Moderado</td><td style="color:var(--orange);font-weight:600;">Más bajo</td></tr>
+          <tr><td>Calidad técnica</td><td>Alta</td><td style="color:var(--orange);font-weight:600;">Muy alta</td></tr>
+          <tr><td>Fatiga</td><td>Moderada</td><td style="color:var(--orange);font-weight:600;">Controlada</td></tr>
+        </table>
+      </div>
+
+      <div class="mb-keep-improve">
+        <div class="metric-card">
+          <div class="metric-label"><span class="metric-dot" style="background:var(--blue)"></span>Mantener</div>
+          <div style="font-size:12px;color:var(--text-primary);line-height:1.6;">Masa muscular<br>Fuerza máxima<br>Estabilidad</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><span class="metric-dot" style="background:var(--orange)"></span>Mejorar</div>
+          <div style="font-size:12px;color:var(--text-primary);line-height:1.6;">Resistencia muscular<br>Economía de carrera<br>Fuerza con poca fatiga</div>
+        </div>
+      </div>
+
+      <p class="section-title">Resultado esperado al cierre de semana 12</p>
+      <div class="panel result-list">
+        <div class="result-row"><i class="ti ti-circle-check" style="color:var(--green);font-size:17px;flex-shrink:0;" aria-hidden="true"></i>Completar cómodamente 24 km</div>
+        <div class="result-row"><i class="ti ti-circle-check" style="color:var(--green);font-size:17px;flex-shrink:0;" aria-hidden="true"></i>Sostener Marathon Pace durante 6–8 km</div>
+        <div class="result-row"><i class="ti ti-circle-check" style="color:var(--green);font-size:17px;flex-shrink:0;" aria-hidden="true"></i>Mantener prácticamente toda la masa muscular</div>
+        <div class="result-row"><i class="ti ti-circle-check" style="color:var(--green);font-size:17px;flex-shrink:0;" aria-hidden="true"></i>Reducción apreciable del porcentaje de grasa</div>
+        <div class="result-row"><i class="ti ti-circle-check" style="color:var(--green);font-size:17px;flex-shrink:0;" aria-hidden="true"></i>Tolerar semanas cercanas a 50 km sin deterioro</div>
+      </div>
+      <div class="strength-note">
+        <i class="ti ti-arrow-right" style="font-size:15px;margin-right:4px;" aria-hidden="true"></i>
+        Siguiente bloque (semanas 13–16): primeras tiradas específicas de 26–28 km y sesiones más largas a ritmo objetivo de carrera.
+      </div>
+    </div>
+
+    <!-- FUERZA -->
+    <div class="view" id="view-strength">
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-label"><span class="metric-dot" style="background:var(--blue)"></span>Días fuerza</div>
+          <div class="metric-value">5</div>
+          <div class="metric-sub">por semana</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><span class="metric-dot" style="background:var(--blue)"></span>Intensidad</div>
+          <div class="metric-value">80–85%</div>
+          <div class="metric-sub">objetivo mes 3</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><span class="metric-dot" style="background:var(--green)"></span>Enfoque</div>
+          <div class="metric-value" style="font-size:14px;line-height:1.2;padding-top:2px;">Resistencia<br>muscular</div>
+          <div class="metric-sub">conservar fuerza</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="tab-row" role="tablist">
+          <div class="inner-tab active" role="tab" onclick="switchDay(this,'lun')">Lun — Pierna</div>
+          <div class="inner-tab" role="tab" onclick="switchDay(this,'mar')">Mar — Upper</div>
+          <div class="inner-tab" role="tab" onclick="switchDay(this,'jue')">Jue — Resistencia</div>
+          <div class="inner-tab" role="tab" onclick="switchDay(this,'vie')">Vie — Funcional</div>
+        </div>
+        <div id="strength-content"></div>
+      </div>
+    </div>
+
+    <!-- RUNNING -->
+    <div class="view" id="view-running">
+      <div class="week-selector">
+        <button class="week-btn" onclick="changeRunWeek(-1)" aria-label="Semana anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+        <span class="week-label" id="run-week-label">Semana 9</span>
+        <button class="week-btn" onclick="changeRunWeek(1)" aria-label="Semana siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+      </div>
+
+      <div id="deload-banner" class="deload-banner" style="display:none;">
+        <i class="ti ti-info-circle" style="font-size:17px;flex-shrink:0;" aria-hidden="true"></i>
+        <span id="deload-text"></span>
+      </div>
+
+      <div id="strength-note-box" class="strength-note" style="display:none;">
+        <i class="ti ti-barbell" style="font-size:15px;margin-right:4px;" aria-hidden="true"></i>
+        <span id="strength-note-text"></span>
+      </div>
+
+      <div class="metrics-row" id="run-metrics-row"></div>
+
+      <div class="panel" id="run-days-panel"></div>
+    </div>
+
+    <!-- PROGRESION -->
+    <div class="view" id="view-progress">
+      <p class="section-title">Progresión de la tirada larga</p>
+      <div class="panel">
+        <div style="padding:16px;">
+          <div style="position:relative;width:100%;height:200px;">
+            <canvas id="longRunChart" role="img" aria-label="Progresión de tirada larga: semana 9, 20 km; semana 10, 22 km; semana 11, 24 km; semana 12, 18 km (descarga)">Tirada larga semana 9: 20 km, semana 10: 22 km, semana 11: 24 km, semana 12: 18 km (descarga).</canvas>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-title">Volumen semanal estimado (km)</p>
+      <div class="panel">
+        <div style="padding:11px 15px;">
+          <div class="vol-bar-row">
+            <span class="vol-week">S9</span>
+            <div class="vol-track"><div class="vol-fill" style="width:84%;background:var(--orange);"></div></div>
+            <span class="vol-range">39–42 km</span>
+          </div>
+          <div class="vol-bar-row">
+            <span class="vol-week">S10</span>
+            <div class="vol-track"><div class="vol-fill" style="width:90%;background:var(--orange);"></div></div>
+            <span class="vol-range">43–45 km</span>
+          </div>
+          <div class="vol-bar-row">
+            <span class="vol-week">S11</span>
+            <div class="vol-track"><div class="vol-fill" style="width:96%;background:var(--orange);"></div></div>
+            <span class="vol-range">46–48 km</span>
+          </div>
+          <div class="vol-bar-row">
+            <span class="vol-week">S12</span>
+            <div class="vol-track"><div class="vol-fill" style="width:70%;background:var(--green);"></div></div>
+            <span class="vol-range">34–36 km</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend-row">
+        <span><span style="display:inline-block;width:9px;height:9px;background:var(--orange);border-radius:2px;margin-right:5px;vertical-align:-1px;"></span>Carga</span>
+        <span><span style="display:inline-block;width:9px;height:9px;background:var(--green);border-radius:2px;margin-right:5px;vertical-align:-1px;"></span>Descarga</span>
+      </div>
+    </div>
+
+    <!-- INDICADORES -->
+    <div class="view" id="view-control">
+      <p class="section-title">Indicadores de control durante el bloque</p>
+
+      <div class="indicator-card">
+        <div class="indicator-head">
+          <div class="indicator-icon" style="background:rgba(0,200,150,0.12);"><i class="ti ti-battery-charging" style="color:var(--green);font-size:16px;" aria-hidden="true"></i></div>
+          <span class="indicator-title">Recuperación</span>
+        </div>
+        <div class="indicator-target" style="color:var(--green);">Objetivo: 7–8 / 10</div>
+        <div class="indicator-desc">Escala subjetiva 1–10 a monitorear cada semana.</div>
+      </div>
+
+      <div class="indicator-card">
+        <div class="indicator-head">
+          <div class="indicator-icon" style="background:rgba(27,111,255,0.12);"><i class="ti ti-scale" style="color:var(--blue);font-size:16px;" aria-hidden="true"></i></div>
+          <span class="indicator-title">Peso corporal</span>
+        </div>
+        <div class="indicator-target" style="color:var(--blue);">Descenso esperado: 0.25–0.50 kg/semana</div>
+        <div class="indicator-desc">Ritmo saludable sin comprometer recuperación ni masa muscular.</div>
+      </div>
+
+      <div class="indicator-card">
+        <div class="indicator-head">
+          <div class="indicator-icon" style="background:rgba(255,95,31,0.12);"><i class="ti ti-heartbeat" style="color:var(--orange);font-size:16px;" aria-hidden="true"></i></div>
+          <span class="indicator-title">Frecuencia cardiaca en reposo</span>
+        </div>
+        <div class="indicator-target" style="color:var(--orange);">Alerta: +5–7 lpm vs. promedio</div>
+        <div class="indicator-desc">Si sube por encima de ese rango respecto al promedio habitual, considerar reducir carga.</div>
+      </div>
+
+      <div class="indicator-card">
+        <div class="indicator-head">
+          <div class="indicator-icon" style="background:rgba(255,95,31,0.12);"><i class="ti ti-alert-triangle" style="color:var(--orange);font-size:16px;" aria-hidden="true"></i></div>
+          <span class="indicator-title">Percepción de piernas</span>
+        </div>
+        <div class="indicator-desc">Si el atleta reporta pesadez constante, pérdida de potencia o alteración del sueño: <strong style="font-weight:600;color:var(--text-primary);">reducir primero el volumen de gimnasio antes que el volumen de carrera.</strong></div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="footer-note">Marathon System · Meta 30 de agosto</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const STRENGTH_DAYS = {
+  lun: {
+    title: 'Lunes — Fuerza Pierna',
+    color: 'var(--blue)',
+    sections: [
+      { name: 'Activación', items: [
+        { name: 'Monster Walk', vol: '', tag: 'Glúteo medio' },
+        { name: 'Movilidad tobillo', vol: '', tag: 'Movilidad' },
+        { name: 'Movilidad cadera', vol: '', tag: 'Movilidad' }
+      ]},
+      { name: 'Fuerza principal', items: [
+        { name: 'Sentadilla Frontal', vol: '4×5', tag: 'Potencia' },
+        { name: 'Peso Muerto Rumano', vol: '4×6', tag: 'Cadena post.' }
+      ]},
+      { name: 'Unilateral', items: [
+        { name: 'Split Squat Búlgaro', vol: '3×10 c/u', tag: 'Unilateral' }
+      ]},
+      { name: 'Potencia', items: [
+        { name: 'Box Jump', vol: '4×5', tag: 'Explosivo' }
+      ]},
+      { name: 'Core', items: [
+        { name: 'Pallof Press', vol: '3×12', tag: 'Antirotación' }
+      ]}
+    ]
+  },
+  mar: {
+    title: 'Martes — Upper Metabólico',
+    color: 'var(--blue)',
+    sections: [
+      { name: 'Fuerza principal', items: [
+        { name: 'Press Inclinado', vol: '4×8', tag: 'Empuje' },
+        { name: 'Remo con Barra', vol: '4×8', tag: 'Jalón' },
+        { name: 'Press Militar', vol: '3×10', tag: 'Hombro' },
+        { name: 'Jalón al Pecho', vol: '3×12', tag: 'Jalón vertical' }
+      ]},
+      { name: 'Circuito final — 3 rondas', items: [
+        { name: 'Battle Rope', vol: '30"', tag: 'Metabólico' },
+        { name: 'Push Ups', vol: '15 reps', tag: 'Empuje' },
+        { name: 'TRX Row', vol: '12 reps', tag: 'Jalón' }
+      ]}
+    ]
+  },
+  jue: {
+    title: 'Jueves — Resistencia Muscular',
+    color: 'var(--blue)',
+    sections: [
+      { name: 'Circuito — 4 rondas', items: [
+        { name: 'Step Ups', vol: '15 reps', tag: 'Unilateral' },
+        { name: 'Walking Lunges', vol: '20 pasos', tag: 'Resistencia' },
+        { name: 'Hip Thrust', vol: '15 reps', tag: 'Glúteo' },
+        { name: 'Pantorrilla', vol: '20 reps', tag: 'Running spec.' },
+        { name: 'Farmer Carry', vol: '40 m', tag: 'Funcional' }
+      ]}
+    ]
+  },
+  vie: {
+    title: 'Viernes — Fuerza Funcional',
+    color: 'var(--blue)',
+    sections: [
+      { name: 'Fuerza funcional', items: [
+        { name: 'Trap Bar Deadlift', vol: '4×5', tag: 'Fuerza total' },
+        { name: 'Push Press', vol: '4×6', tag: 'Explosivo' },
+        { name: 'Remo Unilateral', vol: '3×10', tag: 'Jalón' },
+        { name: 'Kettlebell Swing', vol: '3×20', tag: 'Potencia post.' }
+      ]}
+    ]
+  }
+};
+
+const RUN_WEEKS = [
+  {
+    week: 9, label: 'Semana 9', phase: 'Mes 3 — Apertura', deload: false,
+    metrics: [
+      { label: 'Vol total', value: '39–42 km', color: 'var(--orange)' },
+      { label: 'Long run', value: '20 km', color: 'var(--orange)' },
+      { label: 'Series', value: '5×1000m', color: 'var(--blue)' }
+    ],
+    days: [
+      { name: 'Miércoles — Running calidad', total: '9–10 km', segments: [
+        { color: '#aaa', text: '2 km calentamiento' },
+        { color: 'var(--blue)', text: '5 × 1000 m ritmo series', note: 'Recuperación 2 min trote entre cada serie' },
+        { color: '#aaa', text: '1 km enfriamiento' }
+      ]},
+      { name: 'Sábado — Marathon Pace', total: '10 km', segments: [
+        { color: '#aaa', text: '2 km suaves' },
+        { color: 'var(--orange)', text: '6 km Marathon Pace' },
+        { color: '#aaa', text: '2 km suaves' }
+      ]},
+      { name: 'Domingo — Long Run', total: '20 km', segments: [
+        { color: 'var(--orange)', text: '17 km Long Run' },
+        { color: '#FF8C42', text: '3 km Marathon Pace', note: 'Cierre al ritmo objetivo' }
+      ]}
+    ]
+  },
+  {
+    week: 10, label: 'Semana 10', phase: 'Mes 3 — Específico', deload: false,
+    metrics: [
+      { label: 'Vol total', value: '43–45 km', color: 'var(--orange)' },
+      { label: 'Long run', value: '22 km', color: 'var(--orange)' },
+      { label: 'Series', value: '4×1200m', color: 'var(--blue)' }
+    ],
+    days: [
+      { name: 'Miércoles — Running calidad', total: '10 km', segments: [
+        { color: '#aaa', text: '2 km calentamiento' },
+        { color: 'var(--blue)', text: '4 × 1200 m ritmo series', note: 'Recuperación 2 min trote entre cada serie' },
+        { color: '#aaa', text: '1 km enfriamiento' }
+      ]},
+      { name: 'Sábado — Tempo', total: '11 km', segments: [
+        { color: '#aaa', text: '2 km suaves' },
+        { color: 'var(--orange)', text: '8 km Tempo' },
+        { color: '#aaa', text: '1 km suave' }
+      ]},
+      { name: 'Domingo — Long Run', total: '22 km', segments: [
+        { color: 'var(--orange)', text: '22 km Long Run', note: 'Últimos 4 km a Marathon Pace' }
+      ]}
+    ]
+  },
+  {
+    week: 11, label: 'Semana 11', phase: 'Mes 3 — Primera semana fuerte', deload: false,
+    metrics: [
+      { label: 'Vol total', value: '46–48 km', color: 'var(--orange)' },
+      { label: 'Long run', value: '24 km', color: 'var(--orange)' },
+      { label: 'Series', value: '6×1000m', color: 'var(--blue)' }
+    ],
+    days: [
+      { name: 'Miércoles — Running calidad', total: '11 km', segments: [
+        { color: '#aaa', text: '2 km suaves' },
+        { color: 'var(--blue)', text: '6 × 1000 m ritmo series', note: 'Recuperación 90" trote entre cada serie' },
+        { color: '#aaa', text: '1 km suave' }
+      ]},
+      { name: 'Sábado — Marathon Pace', total: '11 km', segments: [
+        { color: '#aaa', text: '2 km suaves' },
+        { color: 'var(--orange)', text: '8 km Marathon Pace' },
+        { color: '#aaa', text: '1 km suave' }
+      ]},
+      { name: 'Domingo — Long Run', total: '24 km', segments: [
+        { color: 'var(--orange)', text: '18 km Long Run' },
+        { color: '#FF8C42', text: '6 km Marathon Pace', note: 'Cierre al ritmo objetivo' }
+      ]}
+    ]
+  },
+  {
+    week: 12, label: 'Semana 12 — Descarga', phase: 'Mes 3 — Descarga clave', deload: true,
+    deloadMsg: 'Muchos corredores recreativos se saltan esta semana. Es un error. La adaptación ocurre aquí.',
+    strengthNote: 'Lunes: reduce volumen de fuerza 40%, mantén las cargas. Martes: reduce circuitos. Jueves: circuito ligero, 3 rondas. Viernes: funcional ligero, 30 min.',
+    metrics: [
+      { label: 'Vol total', value: '34–36 km', color: 'var(--green)' },
+      { label: 'Long run', value: '18 km', color: 'var(--green)' },
+      { label: 'Ritmo', value: 'Cómodo', color: 'var(--green)' }
+    ],
+    days: [
+      { name: 'Miércoles — Fartlek', total: '≈12 km', segments: [
+        { color: '#aaa', text: '2 km suaves' },
+        { color: 'var(--green)', text: '6 × (2 min rápido + 2 min suave)', note: 'Fartlek libre — escucha el cuerpo' },
+        { color: '#aaa', text: '1 km suave' }
+      ]},
+      { name: 'Sábado — Tempo corto', total: '6 km', segments: [
+        { color: 'var(--green)', text: '6 km Tempo', note: 'Todo cómodo, sin forzar' }
+      ]},
+      { name: 'Domingo — Long Run descarga', total: '18 km', segments: [
+        { color: 'var(--green)', text: '18 km Long Run', note: 'Todo cómodo. Deja que el cuerpo asimile.' }
+      ]}
+    ]
+  }
+];
+
+let currentDayKey = 'lun';
+let currentRunWeek = 0;
+let chartDrawn = false;
+
+function switchView(name, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+  document.getElementById('view-' + name).classList.add('active');
+  el.classList.add('active');
+  el.setAttribute('aria-selected','true');
+  if (name === 'progress' && !chartDrawn) { drawLongRunChart(); chartDrawn = true; }
+}
+
+function switchDay(el, key) {
+  document.querySelectorAll('.inner-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+  el.classList.add('active'); el.setAttribute('aria-selected','true');
+  currentDayKey = key;
+  renderStrengthDay();
+}
+
+function renderStrengthDay() {
+  const data = STRENGTH_DAYS[currentDayKey];
+  let html = '';
+  let exCount = 0;
+  data.sections.forEach(sec => {
+    html += `<div class="ex-section">${sec.name}</div>`;
+    sec.items.forEach(item => {
+      exCount++;
+      html += `<div class="ex-row">
+        <span class="ex-num">${exCount}</span>
+        <span class="ex-dot" style="background:${data.color}"></span>
+        <span class="ex-name">${item.name}</span>
+        ${item.vol ? `<span class="ex-vol">${item.vol}</span>` : ''}
+        <span class="ex-tag">${item.tag}</span>
+      </div>`;
+    });
+  });
+  document.getElementById('strength-content').innerHTML = html;
+}
+
+function changeRunWeek(dir) {
+  currentRunWeek = Math.max(0, Math.min(RUN_WEEKS.length - 1, currentRunWeek + dir));
+  renderRunWeek();
+}
+
+function renderRunWeek() {
+  const wd = RUN_WEEKS[currentRunWeek];
+  document.getElementById('run-week-label').textContent = wd.label;
+
+  const deloadEl = document.getElementById('deload-banner');
+  const deloadText = document.getElementById('deload-text');
+  if (wd.deload && wd.deloadMsg) {
+    deloadEl.style.display = 'flex';
+    deloadText.textContent = wd.deloadMsg;
+  } else {
+    deloadEl.style.display = 'none';
+  }
+
+  const snBox = document.getElementById('strength-note-box');
+  const snText = document.getElementById('strength-note-text');
+  if (wd.strengthNote) {
+    snBox.style.display = 'block';
+    snText.textContent = wd.strengthNote;
+  } else {
+    snBox.style.display = 'none';
+  }
+
+  const metricsEl = document.getElementById('run-metrics-row');
+  metricsEl.innerHTML = wd.metrics.map(m => `<div class="metric-card">
+    <div class="metric-label"><span class="metric-dot" style="background:${m.color}"></span>${m.label}</div>
+    <div class="metric-value" style="color:${m.color};font-size:16px;">${m.value}</div>
+  </div>`).join('');
+
+  const panelEl = document.getElementById('run-days-panel');
+  panelEl.innerHTML = `<div class="panel-header">
+    <span class="panel-title">${wd.phase}</span>
+    <span class="phase-pill" style="color:${wd.deload?'var(--green)':'var(--orange)'};background:${wd.deload?'rgba(0,200,150,0.1)':'rgba(255,95,31,0.1)'};border:0.5px solid ${wd.deload?'rgba(0,200,150,0.3)':'rgba(255,95,31,0.3)'};">${wd.deload?'Descarga':'Carga'}</span>
+  </div>` +
+  wd.days.map(day => `<div class="run-day-block">
+    <div class="run-day-header">
+      <span class="run-day-name">${day.name}</span>
+      <span class="run-total-badge">${day.total}</span>
+    </div>
+    <div class="run-segments">
+      ${day.segments.map(seg => `<div class="run-seg">
+        <div class="run-seg-bar" style="background:${seg.color}"></div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--text-primary);">${seg.text}</div>
+          ${seg.note ? `<div class="run-seg-note">${seg.note}</div>` : ''}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`).join('');
+}
+
+function drawLongRunChart() {
+  const labels = ['Semana 9', 'Semana 10', 'Semana 11', 'Semana 12'];
+  const data = [20, 22, 24, 18];
+  const bgColors = ['#FF5F1F', '#FF5F1F', '#FF5F1F', 'rgba(0,200,150,0.7)'];
+
+  new Chart(document.getElementById('longRunChart'), {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'Tirada larga (km)', data, backgroundColor: bgColors, borderRadius: 4, borderSkipped: false }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ctx.parsed.y + ' km' + (ctx.dataIndex === 3 ? ' — descarga' : '') } }
+      },
+      scales: {
+        x: { ticks: { font: { family: 'JetBrains Mono', size: 10 }, color: '#888' }, grid: { display: false } },
+        y: { ticks: { font: { size: 10 }, color: '#888', callback: v => v + ' km' }, grid: { color: 'rgba(128,128,128,0.1)' } }
+      }
+    }
+  });
+}
+
+renderStrengthDay();
+renderRunWeek();
+</script>
+</body>
+</html>
